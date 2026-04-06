@@ -1,11 +1,13 @@
 ---
-title: Transplant Logistics Env
-emoji: 🌍
-colorFrom: indigo
-colorTo: indigo
+title: Transplant Logistics OpenEnv
+emoji: 🫀
+colorFrom: red
+colorTo: pink
 sdk: docker
 pinned: false
-license: mit
+tags:
+  - openenv
+  - healthcare
+  - reinforcement-learning
 ---
-
 Check out the configuration reference at https://huggingface.co/docs/hub/spaces-config-reference
