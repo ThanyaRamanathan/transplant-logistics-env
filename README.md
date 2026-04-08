@@ -504,7 +504,4 @@ This project is licensed under the MIT License. See [LICENSE](LICENSE) for detai
 
 NHS statistics used for calibration are sourced from the publicly available
 [NHS Blood and Transplant Activity Report 2022/23](https://www.nhsbt.nhs.uk/what-we-do/transplantation-services/statistics-and-clinical-studies/activity-reports/).
-<<<<<<< HEAD
 
-=======
->>>>>>> 1e66112b55a7c0dd5d010cd4f57c33685fac1266
