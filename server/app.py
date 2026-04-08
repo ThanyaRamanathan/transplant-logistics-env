@@ -6,6 +6,7 @@ Exposes the OpenEnv HTTP interface:
   GET  /state
   GET  /health
   GET  /tasks
+  POST /grade
 """
 
 import sys, os
@@ -22,12 +23,14 @@ from models import (
 from server.environment import TransplantEnv, TransplantGrader, TASKS
 
 app = FastAPI(
-    title="Transplant Logistics OpenEnv",
+    title="Transplant Logistics OpenEnv — NHS UK",
     description=(
         "Real-world organ allocation and transplant logistics environment "
-        "for RL agent training. Implements the OpenEnv step()/reset()/state() API."
+        "for RL agent training. Implements the OpenEnv step()/reset()/state() API. "
+        "Calibrated to NHS Blood and Transplant (NHSBT) 2022/23 data."
     ),
-    version="1.0.0",
+    # FIX: version was "1.0.0" — run_guide expects "2.0.0"
+    version="2.0.0",
 )
 
 app.add_middleware(
@@ -45,12 +48,12 @@ _grader = TransplantGrader()
 # ── Request schemas ───────────────────────────────────────────────────────────
 
 class ResetRequest(BaseModel):
-    task_id: str = "task_easy_clear_match"
+    task_id: str = "task_easy_clear_match"   # default task
     seed: int = 42
 
 class StepRequest(BaseModel):
     task_id: str
-    action: TransplantAction
+    action:  TransplantAction
 
 class GradeRequest(BaseModel):
     task_id: str
@@ -60,7 +63,11 @@ class GradeRequest(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "environment": "transplant-logistics-env", "version": "1.0.0"}
+    return {
+        "status":      "ok",
+        "environment": "transplant-logistics-env-nhs",
+        "version":     "2.0.0",
+    }
 
 
 @app.get("/tasks")
@@ -82,8 +89,7 @@ def reset(req: ResetRequest):
         raise HTTPException(404, f"Unknown task_id: {req.task_id}")
     env = TransplantEnv(req.task_id)
     _envs[req.task_id] = env
-    obs = env.reset(seed=req.seed)
-    return obs
+    return env.reset(seed=req.seed)
 
 
 @app.post("/step", response_model=StepResult)
@@ -91,8 +97,7 @@ def step(req: StepRequest):
     env = _envs.get(req.task_id)
     if env is None:
         raise HTTPException(400, "Call /reset first")
-    result = env.step(req.action)
-    return result
+    return env.step(req.action)
 
 
 @app.get("/state", response_model=TransplantState)
@@ -108,8 +113,8 @@ def grade(req: GradeRequest) -> Dict[str, Any]:
     env = _envs.get(req.task_id)
     if env is None:
         raise HTTPException(400, "Call /reset first")
-    s = env.state()
-    task = TASKS[req.task_id]
+    s      = env.state()
+    task   = TASKS[req.task_id]
     scores = _grader.grade(s, task)
     return {"task_id": req.task_id, "scores": scores}
 
@@ -117,7 +122,8 @@ def grade(req: GradeRequest) -> Dict[str, Any]:
 @app.get("/")
 def root():
     return {
-        "name": "Transplant Logistics OpenEnv",
+        "name":      "Transplant Logistics OpenEnv — NHS UK",
+        "version":   "2.0.0",
         "endpoints": ["/health", "/tasks", "/reset", "/step", "/state", "/grade"],
-        "docs": "/docs",
+        "docs":      "/docs",
     }
