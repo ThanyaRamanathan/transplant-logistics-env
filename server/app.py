@@ -84,12 +84,16 @@ def list_tasks():
 
 
 @app.post("/reset", response_model=TransplantObservation)
-def reset(req: ResetRequest):
+def reset(req: ResetRequest = None):
+    # Accept empty body — default to easy task
+    if req is None:
+        req = ResetRequest()
     if req.task_id not in TASKS:
-        raise HTTPException(404, f"Unknown task_id: {req.task_id}")
+        req.task_id = "task_easy_clear_match"
     env = TransplantEnv(req.task_id)
     _envs[req.task_id] = env
-    return env.reset(seed=req.seed)
+    obs = env.reset(seed=req.seed)
+    return obs
 
 
 @app.post("/step", response_model=StepResult)
@@ -127,3 +131,10 @@ def root():
         "endpoints": ["/health", "/tasks", "/reset", "/step", "/state", "/grade"],
         "docs":      "/docs",
     }
+
+def main():
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=7860)
+
+if __name__ == "__main__":
+    main()
