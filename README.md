@@ -67,8 +67,8 @@ The agent acts as a national transplant coordinator — matching donor organs to
 
 ```bash
 # 1. Clone and set up
-git clone https://github.com/your-username/transplant-env.git
-cd transplant-env
+git clone https://huggingface.co/spaces/Thanya710/transplant-logistics-env
+cd transplant-logistics-env
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 
